@@ -23,6 +23,7 @@ export const effects = [
 export const defaults = {
   paper: 0,
   machine: 0,
+  desk: "Walnut",
   light: "Warm",
   size: 21,
   line: 1.6,

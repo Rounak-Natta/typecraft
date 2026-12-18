@@ -84,3 +84,25 @@ it("starts the sampled strikes immediately and pairs the bell with the return", 
   }
   vi.unstubAllGlobals();
 });
+
+import { travel, desks } from "./Mechanism";
+it("moves left on the very first strike and throughout a line", () => {
+  for (const [paper, viewport] of [
+    [890, 1363],
+    [328, 390],
+    [640, 820],
+    [800, 1920],
+  ]) {
+    const positions = Array.from({ length: 41 }, (_, i) =>
+      travel(paper, viewport, paper * (0.12 + (0.76 * i) / 40)),
+    );
+    expect(positions.every((x, i) => !i || x < positions[i - 1])).toBe(true);
+    expect(positions[0]).toBeCloseTo(-positions[40]);
+    expect(positions[20]).toBeCloseTo(0);
+    expect(positions[0] + paper / 2).toBeLessThan(viewport / 2);
+  }
+});
+it("offers five distinct desk finishes and a valid default", () => {
+  expect(new Set(desks).size).toBe(5);
+  expect(desks).toContain(defaults.desk);
+});

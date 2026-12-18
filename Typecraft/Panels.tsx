@@ -1,3 +1,4 @@
+import { desks } from "./Mechanism";
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Check, X, Pin, Archive, Trash2, Copy, Plus } from "lucide-react";
@@ -308,9 +309,32 @@ export default function Panels({
             ])}
           </>
         )}
+        {panel === "Background" &&
+          desks.map((d) => (
+            <button
+              key={d}
+              onClick={() => {
+                pref({ desk: d });
+                close();
+              }}
+            >
+              <span className="flex items-center gap-3">
+                <b className="deskChip" data-desk={d} />
+                {d}
+              </span>
+              {d === p.desk && <Check />}
+            </button>
+          ))}
         {panel === "Settings" && (
           <>
-            {links(["Paper", "Typewriter", "Sound", "Export", "Cloud"])}
+            {links([
+              "Background",
+              "Paper",
+              "Typewriter",
+              "Sound",
+              "Export",
+              "Cloud",
+            ])}
             {select("Lighting", "light", ["Warm", "Neutral", "Dim"])}
             {select("Typeface", "font", ["Special Elite", "Courier Prime"])}
             {range("Font size", "size", 16, 30)}

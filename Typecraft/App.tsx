@@ -1,3 +1,5 @@
+import { Bed, desks } from "./Mechanism";
+import { Images } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import {
   ChevronLeft,
@@ -113,6 +115,7 @@ export default function App() {
   ];
   return (
     <main
+      data-desk={p.desk ?? desks[0]}
       className={
         (keys ? "withKeys " : "") +
         p.light +
@@ -125,7 +128,7 @@ export default function App() {
       onClickCapture={(e) => {
         if (
           (e.target as Element).closest("button") &&
-          !(e.target as Element).closest(".deck,aside")
+          !(e.target as Element).closest(".deck,aside,.returnArm")
         )
           play(p, m, 7);
       }}
@@ -136,6 +139,13 @@ export default function App() {
           Typecraft
         </div>
         <div className="flex items-center gap-5">
+          <button
+            aria-label="Background"
+            title="Background"
+            onClick={() => show("Background")}
+          >
+            <Images />
+          </button>
           <button
             title={keys ? "Hide keyboard" : "Show keyboard"}
             aria-label={keys ? "Hide keyboard" : "Show keyboard"}
@@ -159,11 +169,14 @@ export default function App() {
           </button>
         </div>
       </header>
-      <article className={"paper p" + paper} key={id + "-" + page}>
-        <div className="ornament">
-          <span>✦</span>
-        </div>
-        <Writer keyboard={keys} p={p} m={m} previous={previous} />
+      <div className="rig" key={id + "-" + page}>
+        <article className={"paper p" + paper}>
+          <div className="ornament">
+            <span>✦</span>
+          </div>
+          <Writer keyboard={keys} p={p} m={m} previous={previous} />
+        </article>
+        <Bed />
         <nav aria-label="Writing tools">
           {tools.map(([name, icon, fn], i) => (
             <button
@@ -178,7 +191,7 @@ export default function App() {
             </button>
           ))}
         </nav>
-      </article>
+      </div>
       {keys && <Keyboard machine={m} />}
       <Status show={show} />
       {panel && (

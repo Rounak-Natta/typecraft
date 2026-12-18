@@ -1,3 +1,4 @@
+import { actuate, move, Roller } from "./Mechanism";
 import React, { useRef, useLayoutEffect } from "react";
 import { play, returnMs } from "./Audio";
 import type { Settings } from "./model";
@@ -44,26 +45,14 @@ export function Editor({
     el.style.top = -y + "px";
     el.style.height = Math.max(box.scrollHeight + lh, host.offsetHeight) + "px";
     host.style.setProperty("--y", -y + "px");
-    if (prior !== target)
-      host.style.setProperty(
-        "--travel",
-        !prior || !p.slide
-          ? "0s"
-          : row !== last.current
-            ? returnMs(m) + "ms"
-            : [".052s", ".085s", ".035s", ".064s"][m],
-      );
-    if (
-      row !== last.current &&
-      p.feed &&
-      !matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      host
-        .querySelector(".shaft")
-        ?.animate(
-          [{ backgroundPositionY: "0" }, { backgroundPositionY: "14px" }],
-          180,
-        );
+    const duration =
+      !prior || !p.slide
+        ? "0s"
+        : row !== last.current
+          ? returnMs(m) + "ms"
+          : ["65ms", "85ms", "50ms", "70ms"][m];
+    if (prior !== target) host.style.setProperty("--travel", duration);
+    move(host, el.offsetLeft + x, host.style.getPropertyValue("--travel"), p);
     const returning = typing && row > last.current;
     if (
       returning &&
@@ -135,6 +124,14 @@ export function Editor({
       return;
     }
     const returning = locate(s.length > value.length);
+    if (s.length > value.length)
+      actuate(
+        stage.current!,
+        s[el.selectionEnd - 1] || "",
+        !!returning || s[el.selectionEnd - 1] === "\n",
+        p,
+        m,
+      );
     update(s);
     play(
       p,
@@ -217,15 +214,7 @@ export function Editor({
         </div>
       </div>
       <div className="lamp" />
-      <div className="shaft" />
-      <div className="head">
-        <div className="fork" />
-        <div className="plate">
-          <i />
-          <i />
-          <i />
-        </div>
-      </div>
+      <Roller />
       <div className={"cursor " + (p.blink ? "blink" : "")} />
     </div>
   );
